@@ -1,5 +1,89 @@
 # Release Notes
 
+## 2.01 (Android versionCode 114 · iOS build auto-set in Codemagic)
+
+Sign up with email, and a fixed Apple button.
+
+- **Sign up with email:** the Create account screen now has Phone / Email
+  tabs for passengers, drivers and companies. Choosing Email sends a 6-digit
+  code to the address; after entering it the user completes the usual
+  registration form (the verified email is pre-filled and locked). Phone
+  registration works exactly as before. Passengers who signed up by email
+  still add a verified phone on the "Complete your profile" screen, like
+  Google/Apple users.
+- **Apple button:** the Sign in with Apple button on the login and sign-up
+  screens showed an empty black circle; it now shows the Apple logo.
+- **Server:** requires the API with `/auth/send-email-otp` and
+  `/auth/verify-email-otp` deployed and real email sending enabled
+  (`SMTP_MOCK=false` + Brevo/SMTP). Older app versions keep working.
+
+### Store "What's New"
+
+#### English (en)
+
+**Google Play**
+
+> You can now create an account with your email address. Bug fixes.
+
+**App Store**
+
+> New in 2.01
+> • Create your account with your email address.
+> • The Sign in with Apple button now shows the Apple logo correctly.
+> • Bug fixes and improvements.
+
+#### Albanian (sq)
+
+**Google Play**
+
+> Tani mund të krijoni llogari me adresën tuaj të email-it. Rregullime gabimesh.
+
+**App Store**
+
+> E re në 2.01
+> • Krijoni llogarinë tuaj me adresën e email-it.
+> • Butoni "Hyr me Apple" tani e shfaq saktë logon e Apple.
+> • Rregullime gabimesh dhe përmirësime.
+
+#### Spanish (es)
+
+**Google Play**
+
+> Ahora puedes crear tu cuenta con tu correo electrónico. Corrección de errores.
+
+**App Store**
+
+> Novedades en la 2.01
+> • Crea tu cuenta con tu correo electrónico.
+> • El botón "Iniciar sesión con Apple" ahora muestra correctamente el logo de Apple.
+> • Corrección de errores y mejoras.
+
+#### French (fr)
+
+**Google Play**
+
+> Vous pouvez désormais créer un compte avec votre adresse e-mail. Corrections de bugs.
+
+**App Store**
+
+> Nouveautés de la 2.01
+> • Créez votre compte avec votre adresse e-mail.
+> • Le bouton « Se connecter avec Apple » affiche désormais correctement le logo Apple.
+> • Corrections de bugs et améliorations.
+
+#### Turkish (tr)
+
+**Google Play**
+
+> Artık e-posta adresinizle hesap oluşturabilirsiniz. Hata düzeltmeleri.
+
+**App Store**
+
+> 2.01'de yenilikler
+> • Hesabınızı e-posta adresinizle oluşturun.
+> • "Apple ile Giriş Yap" düğmesi artık Apple logosunu doğru gösteriyor.
+> • Hata düzeltmeleri ve iyileştirmeler.
+
 ## 2.00 (Android versionCode 113 · iOS build auto-set in Codemagic)
 
 Taximeter and GPS accuracy, security hardening, and an admin-configurable
