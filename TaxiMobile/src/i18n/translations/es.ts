@@ -133,6 +133,7 @@ export default {
 
     otp: {
       title:           'Verificar teléfono',
+      titleEmail:      'Verificar correo',
       subtitle:        'Enviamos un código de {length} dígitos a',
       backBtn:         '← Atrás',
       verifyBtn:       'Verificar código',
@@ -150,6 +151,7 @@ export default {
     registerClient: {
       title:               'Crear cuenta de pasajero',
       phoneLabel:          'Teléfono:',
+      emailVerifiedLabel:  'Correo:',
       firstNameLabel:      'Nombre',
       lastNameLabel:       'Apellido',
       passwordLabel:       'Contraseña',
@@ -241,9 +243,12 @@ export default {
       roleQuestion:   'Me registro como…',
       phoneLabel:     'Número de teléfono',
       phoneHint:      'Le enviaremos un código por SMS para confirmar que es usted.',
+      emailLabel:     'Correo electrónico',
+      emailHint:      'Le enviaremos un código de 6 dígitos por correo para confirmar que es usted.',
+      emailCodeError: 'No se pudo enviar el correo de verificación.',
       sendCodeBtn:    'Enviar código de verificación',
       orContinueWith: 'O continuar con',
-      googleHint:     'Los pasajeros también pueden registrarse con Google con un toque.',
+      googleHint:     'Los pasajeros también pueden registrarse con Google o Apple con un toque.',
       haveAccount:    '¿Ya tiene una cuenta?',
       signInLink:     'Iniciar sesión',
     },

@@ -134,6 +134,7 @@ export default {
 
     otp: {
       title:           'Verifikoni telefonin',
+      titleEmail:      'Verifikoni email-in',
       subtitle:        'Kemi dërguar një kod {length}-shifror te',
       backBtn:         '← Kthehu',
       verifyBtn:       'Verifiko kodin',
@@ -151,6 +152,7 @@ export default {
     registerClient: {
       title:               'Krijo llogari pasagjeri',
       phoneLabel:          'Telefoni:',
+      emailVerifiedLabel:  'Email-i:',
       firstNameLabel:      'Emri',
       lastNameLabel:       'Mbiemri',
       passwordLabel:       'Fjalëkalimi',
@@ -242,9 +244,12 @@ export default {
       roleQuestion:   'Po regjistrohem si…',
       phoneLabel:     'Numri i telefonit',
       phoneHint:      'Do t\'ju dërgojmë një kod me SMS për të konfirmuar që jeni ju.',
+      emailLabel:     'Email',
+      emailHint:      "Do t'ju dërgojmë një kod 6-shifror me email për të konfirmuar që jeni ju.",
+      emailCodeError: 'Email-i i verifikimit nuk mund të dërgohej.',
       sendCodeBtn:    'Dërgo kodin e verifikimit',
       orContinueWith: 'Ose vazhdoni me',
-      googleHint:     'Pasagjerët mund të regjistrohen edhe me Google me një prekje.',
+      googleHint:     'Pasagjerët mund të regjistrohen edhe me Google ose Apple me një prekje.',
       haveAccount:    'Keni tashmë një llogari?',
       signInLink:     'Hyr',
     },
