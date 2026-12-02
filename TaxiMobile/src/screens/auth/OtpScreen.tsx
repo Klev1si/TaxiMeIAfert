@@ -23,7 +23,10 @@ type Props = AuthScreenProps<'Otp'>;
 const OTP_LENGTH = 6;
 
 export default function OtpScreen({ navigation, route }: Props) {
-  const { phone, mode, role } = route.params;
+  const { phone, email, mode, role } = route.params;
+  // The code went either by SMS (phone) or by email — exactly one is set.
+  const isEmail = !!email;
+  const destination = (isEmail ? email : phone) ?? '';
   const colors = useColors();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const { t } = useTranslation();
@@ -74,14 +77,19 @@ export default function OtpScreen({ navigation, route }: Props) {
     setLoading(true);
     try {
       // Backend returns 204 No Content on success; throws on wrong code
-      await authApi.verifyOtp(phone, code);
+      if (isEmail) {
+        await authApi.verifyEmailOtp(destination, code);
+      } else {
+        await authApi.verifyOtp(destination, code);
+      }
       if (mode === 'register') {
+        const params = isEmail ? { email: destination } : { phone: destination };
         if (role === 'driver') {
-          navigation.navigate('RegisterDriver', { phone });
+          navigation.navigate('RegisterDriver', params);
         } else if (role === 'company') {
-          navigation.navigate('RegisterCompany', { phone });
+          navigation.navigate('RegisterCompany', params);
         } else {
-          navigation.navigate('RegisterClient', { phone });
+          navigation.navigate('RegisterClient', params);
         }
       } else {
         // mode === 'verify' — go back to login (phone verified)
@@ -98,11 +106,15 @@ export default function OtpScreen({ navigation, route }: Props) {
   const handleResend = async () => {
     setResending(true);
     try {
-      await authApi.sendOtp(phone);
+      if (isEmail) {
+        await authApi.sendEmailOtp(destination);
+      } else {
+        await authApi.sendOtp(destination);
+      }
       setDigits(Array(OTP_LENGTH).fill(''));
       setCountdown(60);
       inputRefs.current[0]?.focus();
-      Alert.alert(t('auth.otp.codeSentTitle'), t('auth.otp.codeSentMsg', { phone }));
+      Alert.alert(t('auth.otp.codeSentTitle'), t('auth.otp.codeSentMsg', { phone: destination }));
     } catch (err: any) {
       const msg = err?.response?.data?.message ?? t('auth.otp.resendError');
       Alert.alert(t('common.error'), Array.isArray(msg) ? msg.join('\n') : msg);
@@ -129,11 +141,11 @@ export default function OtpScreen({ navigation, route }: Props) {
           </TouchableOpacity>
 
           {/* Title */}
-          <Text style={styles.title}>{t('auth.otp.title')}</Text>
+          <Text style={styles.title}>{isEmail ? t('auth.otp.titleEmail') : t('auth.otp.title')}</Text>
           <Text style={styles.subtitle}>
             {t('auth.otp.subtitle', { length: OTP_LENGTH })}
           </Text>
-          <Text style={styles.phone}>{phone}</Text>
+          <Text style={styles.phone}>{destination}</Text>
 
           {/* OTP boxes */}
           <View style={styles.otpRow}>

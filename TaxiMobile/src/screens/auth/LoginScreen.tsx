@@ -23,6 +23,7 @@ import { signInWithApple } from '../../services/appleAuth';
 import { isGoogleConfigured } from '../../config';
 import { useColors } from '../../stores/themeStore';
 import { useTranslation } from '../../i18n';
+import AppleLogo from '../../components/AppleLogo';
 import type { ColorPalette } from '../../constants/colors';
 import type { AuthScreenProps } from '../../navigation/types';
 
@@ -249,7 +250,7 @@ export default function LoginScreen({ navigation }: Props) {
                     activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel="Continue with Apple">
-                    <Text style={styles.appleGlyph}>{''}</Text>
+                    <AppleLogo size={26} color="#fff" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -366,8 +367,7 @@ function getStyles(c: ColorPalette) {
     googleG: { fontSize: 22, fontWeight: '800', color: '#4285F4' },
 
     // Apple — black circle with white  glyph per Apple's brand guidance
-    appleCircle: { backgroundColor: '#000', borderColor: '#000' },
-    appleGlyph:  { fontSize: 24, color: '#fff', fontWeight: '600', marginTop: -2 },
+    appleCircle: { backgroundColor: '#000', borderColor: c.border },
 
     bottomLink: { alignItems: 'center', paddingVertical: 16, marginTop: 'auto', paddingTop: 28 },
     bottomLinkText:   { fontSize: 14, color: c.textSecondary, fontWeight: '600' },

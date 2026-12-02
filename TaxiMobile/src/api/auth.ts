@@ -9,7 +9,8 @@ export interface LoginPayload {
 }
 
 export interface RegisterClientPayload {
-  phone: string;
+  /** Omit when signing up by email — the email must then be verified first. */
+  phone?: string;
   email: string;
   password: string;
   firstName: string;
@@ -17,7 +18,8 @@ export interface RegisterClientPayload {
 }
 
 export interface RegisterDriverPayload {
-  phone: string;
+  /** Omit when signing up by email — the email must then be verified first. */
+  phone?: string;
   email: string;
   password: string;
   firstName: string;
@@ -33,7 +35,8 @@ export interface RegisterDriverPayload {
 }
 
 export interface RegisterCompanyPayload {
-  phone: string;
+  /** Omit when signing up by email — the email must then be verified first. */
+  phone?: string;
   email: string;
   password: string;
   companyName: string;
@@ -59,6 +62,14 @@ export const authApi = {
   /** Send OTP to phone number — returns 204 No Content */
   sendOtp: (phone: string) =>
     apiClient.post<void>('/auth/send-otp', { phone }),
+
+  /** Send a 6-digit sign-up code to an email address — returns 204 No Content */
+  sendEmailOtp: (email: string) =>
+    apiClient.post<void>('/auth/send-email-otp', { email }),
+
+  /** Verify the emailed sign-up code — 204 on success, throws on failure */
+  verifyEmailOtp: (email: string, code: string) =>
+    apiClient.post<void>('/auth/verify-email-otp', { email, code }),
 
   /** Verify OTP — returns 204 No Content on success, throws on failure */
   verifyOtp: (phone: string, code: string) =>

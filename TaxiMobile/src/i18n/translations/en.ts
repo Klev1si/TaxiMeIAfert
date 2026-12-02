@@ -139,6 +139,7 @@ export default {
 
     otp: {
       title:           'Verify Phone',
+      titleEmail:      'Verify Email',
       subtitle:        'We sent a {length}-digit code to',
       backBtn:         '← Back',
       verifyBtn:       'Verify Code',
@@ -156,6 +157,7 @@ export default {
     registerClient: {
       title:               'Create Passenger Account',
       phoneLabel:          'Phone:',
+      emailVerifiedLabel:  'Email:',
       firstNameLabel:      'First Name',
       lastNameLabel:       'Last Name',
       passwordLabel:       'Password',
@@ -247,9 +249,12 @@ export default {
       roleQuestion:   "I'm signing up as a…",
       phoneLabel:     'Phone Number',
       phoneHint:      "We'll text you a code to confirm it's you.",
+      emailLabel:     'Email',
+      emailHint:      "We'll email you a 6-digit code to confirm it's you.",
+      emailCodeError: 'Could not send the verification email.',
       sendCodeBtn:    'Send verification code',
       orContinueWith: 'Or continue with',
-      googleHint:     'Passengers can also sign up with Google in one tap.',
+      googleHint:     'Passengers can also sign up with Google or Apple in one tap.',
       haveAccount:    'Already have an account?',
       signInLink:     'Sign in',
     },

@@ -23,13 +23,14 @@ import type { AuthScreenProps } from '../../navigation/types';
 type Props = AuthScreenProps<'RegisterCompany'>;
 
 export default function RegisterCompanyScreen({ navigation, route }: Props) {
-  const { phone } = route.params;
+  // `phone` when the user verified by SMS, `email` when they verified by email.
+  const { phone, email: verifiedEmail } = route.params;
   const colors = useColors();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const { t } = useTranslation();
 
   const [companyName,     setCompanyName]     = useState('');
-  const [email,           setEmail]           = useState('');
+  const [email,           setEmail]           = useState(verifiedEmail ?? '');
   const [address,         setAddress]         = useState('');
   const [city,            setCity]            = useState('');
   const [password,        setPassword]        = useState('');
@@ -57,7 +58,7 @@ export default function RegisterCompanyScreen({ navigation, route }: Props) {
     setLoading(true);
     try {
       await authApi.registerCompany({
-        phone,
+        ...(phone ? { phone } : {}),
         email: email.trim(),
         password,
         companyName: companyName.trim(),
@@ -100,7 +101,8 @@ export default function RegisterCompanyScreen({ navigation, route }: Props) {
           {/* Title */}
           <Text style={styles.title}>{t('auth.registerCompany.title')}</Text>
           <Text style={styles.subtitle}>
-            {t('auth.registerClient.phoneLabel')} <Text style={styles.phoneText}>{phone}</Text>
+            {phone ? t('auth.registerClient.phoneLabel') : t('auth.registerClient.emailVerifiedLabel')}{' '}
+            <Text style={styles.phoneText}>{phone ?? verifiedEmail}</Text>
           </Text>
 
           {/* Company info */}
@@ -121,11 +123,12 @@ export default function RegisterCompanyScreen({ navigation, route }: Props) {
 
             <Field label={t('auth.emailLabel')} colors={colors}>
               <TextInput
-                style={styles.input}
+                style={[styles.input, !!verifiedEmail && { opacity: 0.6 }]}
                 placeholder="admin@acmetaxi.com"
                 placeholderTextColor={colors.textDisabled}
                 value={email}
                 onChangeText={setEmail}
+                editable={!verifiedEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"

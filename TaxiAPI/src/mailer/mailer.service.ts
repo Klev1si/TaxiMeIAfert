@@ -75,6 +75,44 @@ export class MailerService {
   }
 
   /**
+   * Send a 6-digit sign-up verification code. Rethrows on failure so the
+   * caller can tell the user the email couldn't be delivered.
+   */
+  async sendEmailVerificationCode(
+    toEmail: string,
+    code: string,
+  ): Promise<void> {
+    const subject = `Kodi i verifikimit TaxiMeIAfert: ${code}`;
+    const html = `<!DOCTYPE html>
+<html lang="sq"><head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:32px 0;">
+    <tr><td align="center">
+      <table width="480" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+        <tr><td style="background:#111827;padding:24px;text-align:center;color:#F5C518;">
+          <div style="font-size:22px;font-weight:bold;">🚕 TaxiMeIAfert</div>
+          <div style="color:#d1d5db;font-size:13px;margin-top:4px;">Verifikimi i email-it / Email verification</div>
+        </td></tr>
+        <tr><td style="padding:32px;text-align:center;">
+          <p style="margin:0 0 16px;font-size:16px;color:#212121;">
+            Përdorni këtë kod për të krijuar llogarinë tuaj:<br/>
+            <span style="color:#757575;font-size:14px;">Use this code to create your account:</span>
+          </p>
+          <div style="font-size:36px;font-weight:bold;color:#111827;letter-spacing:8px;margin:24px 0;">${this.esc(code)}</div>
+          <p style="margin:16px 0 0;font-size:13px;color:#9E9E9E;">
+            Kodi skadon pas 10 minutash. Nëse nuk e kërkuat ju, injorojeni këtë email.<br/>
+            This code expires in 10 minutes. If you didn't request it, ignore this email.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+    await this.send(toEmail, subject, html);
+    this.logger.debug(`Email verification code sent to ${toEmail}`);
+  }
+
+  /**
    * Internal: deliver an email via the best available transport.
    *   1. mockMode → log only
    *   2. Brevo HTTP API → POST to api.brevo.com (HTTPS, port 443 — never

@@ -16,7 +16,7 @@ export class RegistrationController {
   constructor(private readonly registrationService: RegistrationService) {}
 
   // POST /auth/register/client
-  // Phone must be verified first. Auto-approves → returns JWT tokens.
+  // Phone (SMS OTP) or, without a phone, email (email OTP) must be verified first. Auto-approves → returns JWT tokens.
   @Post('client')
   @HttpCode(HttpStatus.CREATED)
   registerClient(@Body() dto: RegisterClientDto, @ReqMeta() meta: RequestMeta): Promise<AuthTokensDto> {
@@ -24,7 +24,7 @@ export class RegistrationController {
   }
 
   // POST /auth/register/driver
-  // Phone must be verified first. Requires admin approval → returns pending message.
+  // Phone (SMS OTP) or, without a phone, email (email OTP) must be verified first. Requires admin approval → returns pending message.
   @Post('driver')
   @HttpCode(HttpStatus.CREATED)
   registerDriver(
@@ -34,7 +34,7 @@ export class RegistrationController {
   }
 
   // POST /auth/register/company
-  // Phone must be verified first. Requires admin approval → returns pending message.
+  // Phone (SMS OTP) or, without a phone, email (email OTP) must be verified first. Requires admin approval → returns pending message.
   @Post('company')
   @HttpCode(HttpStatus.CREATED)
   registerCompany(

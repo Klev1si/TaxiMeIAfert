@@ -8,10 +8,12 @@ import type { Ride } from '../types/api';
 export type AuthStackParamList = {
   Login: undefined;
   SignUp: undefined;
-  Otp: { phone: string; mode: 'verify' | 'register'; role?: 'client' | 'driver' | 'company' };
-  RegisterClient: { phone: string };
-  RegisterDriver: { phone: string };
-  RegisterCompany: { phone: string };
+  /** Exactly one of phone / email is set — the channel the code was sent to. */
+  Otp: { phone?: string; email?: string; mode: 'verify' | 'register'; role?: 'client' | 'driver' | 'company' };
+  /** `phone` when verified by SMS, `email` when verified by email code. */
+  RegisterClient: { phone?: string; email?: string };
+  RegisterDriver: { phone?: string; email?: string };
+  RegisterCompany: { phone?: string; email?: string };
   ForgotPassword: undefined;
   ResetPassword: { method: 'email' | 'sms'; identifier: string };
 };

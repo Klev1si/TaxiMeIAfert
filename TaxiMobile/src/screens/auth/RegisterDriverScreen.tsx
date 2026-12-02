@@ -24,7 +24,8 @@ import type { AuthScreenProps } from '../../navigation/types';
 type Props = AuthScreenProps<'RegisterDriver'>;
 
 export default function RegisterDriverScreen({ navigation, route }: Props) {
-  const { phone } = route.params;
+  // `phone` when the user verified by SMS, `email` when they verified by email.
+  const { phone, email: verifiedEmail } = route.params;
   const colors = useColors();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export default function RegisterDriverScreen({ navigation, route }: Props) {
   // Personal
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(verifiedEmail ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -96,7 +97,7 @@ export default function RegisterDriverScreen({ navigation, route }: Props) {
     setLoading(true);
     try {
       await authApi.registerDriver({
-        phone,
+        ...(phone ? { phone } : {}),
         email: email.trim(),
         password,
         firstName: firstName.trim(),
@@ -145,7 +146,8 @@ export default function RegisterDriverScreen({ navigation, route }: Props) {
           {/* Title */}
           <Text style={styles.title}>{t('auth.registerDriver.title')}</Text>
           <Text style={styles.subtitle}>
-            {t('auth.registerClient.phoneLabel')} <Text style={styles.phoneText}>{phone}</Text>
+            {phone ? t('auth.registerClient.phoneLabel') : t('auth.registerClient.emailVerifiedLabel')}{' '}
+            <Text style={styles.phoneText}>{phone ?? verifiedEmail}</Text>
           </Text>
 
           {/* Personal info */}
@@ -179,11 +181,12 @@ export default function RegisterDriverScreen({ navigation, route }: Props) {
 
             <Field label={t('auth.emailLabel')} colors={colors}>
               <TextInput
-                style={styles.input}
+                style={[styles.input, !!verifiedEmail && { opacity: 0.6 }]}
                 placeholder="you@example.com"
                 placeholderTextColor={colors.textDisabled}
                 value={email}
                 onChangeText={setEmail}
+                editable={!verifiedEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"

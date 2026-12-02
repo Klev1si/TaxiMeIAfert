@@ -1,6 +1,6 @@
 /**
- * SignUpScreen — choose an account type, then continue with phone OTP
- * or Google sign-up. Replaces the registration card that used to live
+ * SignUpScreen — choose an account type, then continue with phone OTP,
+ * email code, or Google / Apple sign-up. Replaces the registration card that used to live
  * at the bottom of LoginScreen, so Login can focus on the sign-in flow.
  */
 import React, { useMemo, useState } from 'react';
@@ -24,11 +24,15 @@ import { useAuthStore } from '../../stores/authStore';
 import { useColors } from '../../stores/themeStore';
 import type { ColorPalette } from '../../constants/colors';
 import { useTranslation } from '../../i18n';
+import AppleLogo from '../../components/AppleLogo';
 import { isGoogleConfigured } from '../../config';
 import type { AuthScreenProps } from '../../navigation/types';
 
 type Props = AuthScreenProps<'SignUp'>;
 type Role = 'client' | 'driver' | 'company';
+type Method = 'phone' | 'email';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignUpScreen({ navigation }: Props) {
   const colors = useColors();
@@ -37,8 +41,30 @@ export default function SignUpScreen({ navigation }: Props) {
   const { loginWithGoogle, loginWithApple, isLoading } = useAuthStore();
 
   const [role,   setRole]   = useState<Role>('client');
+  const [method, setMethod] = useState<Method>('phone');
   const [phone,  setPhone]  = useState('');
+  const [email,  setEmail]  = useState('');
   const [sending, setSending] = useState(false);
+
+  const handleSendEmailCode = async () => {
+    const trimmed = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(trimmed)) {
+      Alert.alert(t('common.error'), t('auth.invalidEmail'));
+      return;
+    }
+    setSending(true);
+    try {
+      await authApi.sendEmailOtp(trimmed);
+      navigation.navigate('Otp', { email: trimmed, mode: 'register', role });
+    } catch (err: any) {
+      const msg = err?.response?.data?.message ?? t('auth.signUp.emailCodeError');
+      Alert.alert(t('common.error'), Array.isArray(msg) ? msg.join('\n') : msg);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleSendCode = () => (method === 'email' ? handleSendEmailCode() : handleSendOtp());
 
   const handleSendOtp = async () => {
     const trimmed = phone.trim();
@@ -135,28 +161,68 @@ export default function SignUpScreen({ navigation }: Props) {
             ))}
           </View>
 
-          <Text style={styles.fieldLabel}>{t('auth.signUp.phoneLabel')}</Text>
-          <View style={styles.inputWrap}>
-            <Text style={styles.inputIcon}>📱</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="+1 555 000 0000"
-              placeholderTextColor={colors.textDisabled}
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              returnKeyType="done"
-              onSubmitEditing={handleSendOtp}
-            />
+          <View style={styles.tabRow}>
+            {(['phone', 'email'] as Method[]).map(m => (
+              <TouchableOpacity
+                key={m}
+                style={[styles.tab, method === m && styles.tabActive]}
+                onPress={() => setMethod(m)}
+                activeOpacity={0.8}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: method === m }}>
+                <Text style={[styles.tabText, method === m && styles.tabTextActive]}>
+                  {m === 'phone' ? t('auth.login.tabPhone') : t('auth.login.tabEmail')}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
-          <Text style={styles.fieldHint}>
-            {t('auth.signUp.phoneHint')}
-          </Text>
+
+          {method === 'phone' ? (
+            <>
+              <Text style={styles.fieldLabel}>{t('auth.signUp.phoneLabel')}</Text>
+              <View style={styles.inputWrap}>
+                <Text style={styles.inputIcon}>📱</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="+1 555 000 0000"
+                  placeholderTextColor={colors.textDisabled}
+                  value={phone}
+                  onChangeText={setPhone}
+                  keyboardType="phone-pad"
+                  autoComplete="tel"
+                  returnKeyType="done"
+                  onSubmitEditing={handleSendOtp}
+                />
+              </View>
+              <Text style={styles.fieldHint}>{t('auth.signUp.phoneHint')}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.fieldLabel}>{t('auth.signUp.emailLabel')}</Text>
+              <View style={styles.inputWrap}>
+                <Text style={styles.inputIcon}>✉️</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={t('auth.login.emailPlaceholder')}
+                  placeholderTextColor={colors.textDisabled}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="done"
+                  onSubmitEditing={handleSendEmailCode}
+                />
+              </View>
+              <Text style={styles.fieldHint}>{t('auth.signUp.emailHint')}</Text>
+            </>
+          )}
 
           <TouchableOpacity
             style={[styles.primaryBtn, sending && styles.btnDisabled]}
-            onPress={handleSendOtp}
+            onPress={handleSendCode}
             disabled={sending}
             activeOpacity={0.85}>
             {sending
@@ -190,7 +256,7 @@ export default function SignUpScreen({ navigation }: Props) {
                     activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel="Continue with Apple">
-                    <Text style={styles.appleGlyph}>{''}</Text>
+                    <AppleLogo size={26} color="#fff" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -250,6 +316,18 @@ function getStyles(c: ColorPalette) {
     roleBtnText:       { fontSize: 13, fontWeight: '700', color: c.text },
     roleBtnTextActive: { color: '#fff' },
 
+    tabRow: {
+      flexDirection: 'row',
+      backgroundColor: c.surfaceAlt ?? c.surface,
+      borderRadius: 28,
+      padding: 4,
+      marginBottom: 16,
+    },
+    tab:           { flex: 1, paddingVertical: 10, borderRadius: 24, alignItems: 'center' },
+    tabActive:     { backgroundColor: c.primary },
+    tabText:       { fontSize: 14, fontWeight: '700', color: c.textSecondary },
+    tabTextActive: { color: c.textOnPrimary },
+
     fieldLabel: { fontSize: 14, fontWeight: '700', color: c.text, marginBottom: 8 },
     inputWrap: {
       flexDirection: 'row', alignItems: 'center',
@@ -288,8 +366,7 @@ function getStyles(c: ColorPalette) {
       elevation: 2,
     },
     googleG:    { fontSize: 22, fontWeight: '800', color: '#4285F4' },
-    appleCircle:{ backgroundColor: '#000', borderColor: '#000' },
-    appleGlyph: { fontSize: 24, color: '#fff', fontWeight: '600', marginTop: -2 },
+    appleCircle:{ backgroundColor: '#000', borderColor: c.border },
     googleHint: { fontSize: 12, color: c.textSecondary, textAlign: 'center', marginTop: 6, marginBottom: 12 },
 
     bottomLink:       { alignItems: 'center', paddingVertical: 16, marginTop: 24 },

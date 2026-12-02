@@ -16,13 +16,18 @@ import { VehicleType } from '../../common/enums/index.js';
 import { SafeText } from '../../common/validators/safe-text.decorator.js';
 
 export class RegisterDriverDto {
-  /** E.164 phone — must be pre-verified via /auth/send-otp + /auth/verify-otp */
+  /**
+   * E.164 phone — optional. When given it must be pre-verified via
+   * /auth/send-otp + /auth/verify-otp. When omitted, the email must be
+   * pre-verified via /auth/send-email-otp + /auth/verify-email-otp and the
+   * phone can be attached later (POST /auth/attach-phone).
+   */
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @Matches(/^\+[1-9]\d{6,14}$/, {
     message: 'phone must be in E.164 format (e.g. +37491123456)',
   })
-  phone: string;
+  phone?: string;
 
   /** Email — required for password reset and important notifications. */
   @IsEmail({}, { message: 'email must be a valid address' })
