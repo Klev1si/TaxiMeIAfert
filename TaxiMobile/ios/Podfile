@@ -37,5 +37,20 @@ target 'TaxiMobile' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode 27+ refuses any target whose deployment target is below iOS 15.0.
+    # Several pods (Stripe, GoogleSignIn, Firebase/Google utilities,
+    # AsyncStorage, image-picker…) still declare 9.0–13.4 for their resource
+    # bundles, which fails the archive. Raise every pod target to the app's
+    # minimum (min_ios_version_supported, 15.1) — the app can't run lower anyway.
+    min_ios = min_ios_version_supported
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |bc|
+        current = bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || Gem::Version.new(current) < Gem::Version.new(min_ios)
+          bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios
+        end
+      end
+    end
   end
 end
