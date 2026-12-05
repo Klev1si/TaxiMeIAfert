@@ -11,4 +11,4 @@
  * Release checklist: when you bump versionName in build.gradle, bump
  * this constant in the same commit.
  */
-export const APP_VERSION = '2.01';
+export const APP_VERSION = '2.02';

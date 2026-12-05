@@ -34,6 +34,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     application.registerForRemoteNotifications()
 
     // ── React Native bootstrap ──────────────────────────────────────────────
+    // Only the factory is created here. The window is created and React Native
+    // is started in SceneDelegate (below), because apps built with the iOS 27
+    // SDK must use the UIScene lifecycle — iOS 27 kills an app at launch
+    // (UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption) if it
+    // still creates its window in didFinishLaunching.
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
     delegate.dependencyProvider = RCTAppDependencyProvider()
@@ -41,15 +46,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "TaxiMobile",
-      in: window,
-      launchOptions: launchOptions
-    )
-
     return true
+  }
+
+  // ── UIScene lifecycle ─────────────────────────────────────────────────────
+  // Mirrors the UIApplicationSceneManifest in Info.plist; returning the
+  // delegate class here as well keeps the app launching even if the plist
+  // entry is ever edited out.
+  func application(_ application: UIApplication,
+                   configurationForConnecting connectingSceneSession: UISceneSession,
+                   options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    let config = UISceneConfiguration(name: "Default Configuration",
+                                      sessionRole: connectingSceneSession.role)
+    config.delegateClass = SceneDelegate.self
+    return config
   }
 
   // ── APNS token → Firebase Messaging ───────────────────────────────────────
@@ -65,6 +75,31 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
                               withCompletionHandler completionHandler:
                                 @escaping (UNNotificationPresentationOptions) -> Void) {
     completionHandler([.banner, .sound, .badge])
+  }
+}
+
+// Lives in this file (not its own SceneDelegate.swift) so no Xcode project
+// file change is needed to compile it.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(_ scene: UIScene,
+             willConnectTo session: UISceneSession,
+             options connectionOptions: UIScene.ConnectionOptions) {
+    guard let windowScene = scene as? UIWindowScene,
+          let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+          let factory = appDelegate.reactNativeFactory else { return }
+
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
+    // Some native libraries still look up UIApplication.delegate.window.
+    appDelegate.window = window
+
+    factory.startReactNative(
+      withModuleName: "TaxiMobile",
+      in: window,
+      launchOptions: nil
+    )
   }
 }
 
