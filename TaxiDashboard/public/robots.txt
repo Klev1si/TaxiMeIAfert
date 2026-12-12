@@ -1,0 +1,7 @@
+# dashboard.taximeiafert.com — company/admin panel.
+# Only /privacy and /support are public pages meant for search engines.
+# /login and /get stay crawlable so crawlers can see their noindex tag.
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /unauthorized

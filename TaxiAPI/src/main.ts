@@ -4,6 +4,7 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { join } from 'path';
 import helmet from 'helmet';
+import type { Request, Response, NextFunction } from 'express';
 import { DataSource } from 'typeorm';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
@@ -33,6 +34,18 @@ async function bootstrap() {
       crossOriginEmbedderPolicy: false, // not needed for an API
     }),
   );
+
+  // ── Keep the API out of search engines ───────────────────────────────────
+  // JSON endpoints and uploaded files (avatars, documents) must never be
+  // indexed. X-Robots-Tag covers every response; /robots.txt stops crawling.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if (req.path === '/robots.txt') {
+      res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+      return;
+    }
+    next();
+  });
 
   // ── CORS ─────────────────────────────────────────────────────────────────
   // CORS_ORIGIN may be a comma-separated list for multiple front-ends:

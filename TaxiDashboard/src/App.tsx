@@ -28,6 +28,7 @@ import FraudPage from './pages/FraudPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import PublicSupportPage from './pages/PublicSupportPage';
 import GetAppPage from './pages/GetAppPage';
+import RouteRobots from './components/RouteRobots';
 
 export default function App() {
   const { initialize, isInitialized, user } = useAuthStore();
@@ -44,6 +45,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <RouteRobots />
       <Routes>
         {/* Public — legal pages linked from App Store / Play Store listings */}
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
